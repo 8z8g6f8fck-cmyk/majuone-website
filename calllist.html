@@ -134,7 +134,7 @@ const fromRow=r=>{const c={id:r.id};for(const[k,col] of Object.entries(FIELDS))c
 const toRow=c=>{const r={};for(const[k,col] of Object.entries(FIELDS)){let v=c[k];if(['nextCall','lastCall','closedDate','created'].includes(k)&&!v)v=null;r[col]=v==null&&!['nextCall','lastCall','closedDate','created'].includes(k)?'':v}r.log=c.log||[];r.miss=c.miss||0;r.old=!!c.old;r.updated_by=me;return r};
 async function load(){
   const {data,error}=await sb.from('calls').select('*').order('created',{ascending:false}).limit(5000);
-  if(error){toast(P('loadFail'));return}
+  if(error){window.__err=(error.code||'')+' '+(error.message||'');toast(P('loadFail'));return}
   C=data.map(fromRow);loaded=true;if(!$('#layer').innerHTML)render();
 }
 async function save(c){const {error}=await sb.from('calls').update(toRow(c)).eq('id',c.id);if(error)throw error;await load()}
@@ -321,7 +321,7 @@ function loginView(){
 async function start(){
   $('#main').innerHTML=`<div class="card empty">${L('loading')}</div>`;
   await load();
-  if(!loaded){$('#main').innerHTML=`<div class="card empty">${L('loadFail')}</div>`;return}
+  if(!loaded){$('#main').innerHTML=`<div class="card empty">${L('loadFail')}<div class="meta" style="margin-top:8px">${esc(window.__err||'')}</div><button class="btn sm" style="margin-top:10px" data-a="logout">${L('logout')}</button></div>`;return}
   render();
   if(!me)nameForm(true);
 }
