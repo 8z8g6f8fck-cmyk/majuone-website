@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Maju One 顾客 Call List</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#18212c;--muted:#626e7f;--line:#dde1e7;--accent:#0f766e;--accent-ink:#fff;--bad:#b42318;--warn:#b54708;--ok:#067647;--chip:#eceff3}
+@media (prefers-color-scheme:dark){:root{--bg:#111418;--card:#1a1f26;--ink:#e9edf2;--muted:#97a2b0;--line:#2b323c;--accent:#4fc3b4;--accent-ink:#06201d;--bad:#f39187;--warn:#f5b462;--ok:#6fd4a0;--chip:#252c36;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:max(14px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:0}
+.sub{color:var(--muted);margin:2px 0 0;font-size:13px}
+.en{display:block;font-size:.78em;font-weight:400;opacity:.78;line-height:1.25}
+.pill .en,.due .en,.inl .en{display:inline;margin-left:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.2}.stat span{font-size:12px;color:var(--muted)}
+@media(max-width:420px){.stat b{font-size:20px}.stat span{font-size:11px}}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tab,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;text-align:center}
+.btn.sm{padding:5px 10px;font-size:13px}
+.tab[aria-selected=true],.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}.btn:disabled{opacity:.5}
+.btn.big{width:100%;padding:12px;font-size:16px;font-weight:600}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--chip);font-size:12px;color:var(--muted);white-space:nowrap}
+.st{color:#fff!important}
+.grp{margin:14px 0 4px;font-size:13px;font-weight:650}
+.grp.over{color:var(--bad)}.grp.today{color:var(--warn)}
+.cust{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:6px}
+.cust:first-of-type{border-top:0}
+.top{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.top b{font-size:16px}
+.meta{font-size:13px;color:var(--muted)}
+.phone{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600}
+.last{font-size:13px;background:var(--bg);border-radius:8px;padding:6px 9px}
+.due{font-size:13px;font-weight:600}.due.over{color:var(--bad)}.due.today{color:var(--warn)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+a.btn{text-decoration:none}
+.empty{color:var(--muted);padding:20px;text-align:center}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+#layer .shade{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:20px 10px;overflow:auto;z-index:20}
+.modal{background:var(--card);border-radius:14px;padding:16px;width:100%;max-width:500px;display:flex;flex-direction:column;gap:10px}
+.modal label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.modal label.chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
+.chk input{width:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.res button{font:inherit;font-size:14px;padding:8px 4px;line-height:1.3;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.res button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.log{font-size:13px;border-left:2px solid var(--line);padding-left:10px;display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
+.log b{color:var(--muted);font-weight:500;margin-right:6px}
+.login{max-width:360px;margin:40px auto;display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:9px;z-index:30;max-width:90vw}
+</style></head><body>
+<div class="wrap">
+  <div class="bar"><div><h1>顾客 Call List<span class="en">(Customer Call List)</span></h1><p class="sub" id="hsub">Maju One</p></div><span class="sp"></span><div id="who"></div></div>
+  <div id="main"><div class="card empty">载入中…<span class="en">(Loading…)</span></div></div>
+</div>
+<div id="layer"></div><div id="toastbox"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===================== 设定 SETTINGS — 只改这三行 =====================*/
+const SUPABASE_URL  = 'https://wexanwgdcivjirxelnzf.supabase.co';      // 例 https://abcdxyz.supabase.co
+const SUPABASE_KEY  = 'sb_publishable_09mpOp3rXP46LDP9iJuLvA_Q5fDtcY1';  // anon public key
+const LOGIN_EMAIL   = 'staff@majuone.com.my';        // 在 Supabase 开的公司账号 email
+/* ===================================================================== */
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST=['新顾客','跟进中','已报价','快成交','成交','没兴趣'];
+const STC={新顾客:'#2563eb',跟进中:'#b54708',已报价:'#7c3aed',快成交:'#dc2626',成交:'#067647',没兴趣:'#6b7280'};
+const CH=['Facebook','TikTok','小红书','网站','WhatsApp','朋友介绍','旧顾客介绍','Walk-in','其他'];
+const RES=['没接','跟进中','已报价','快成交','成交','没兴趣'];
+const VAL_EN={新顾客:'New',跟进中:'Following up',已报价:'Quoted',快成交:'Almost closed',成交:'Closed',没兴趣:'Not interested',没接:'No answer',小红书:'Xiaohongshu',网站:'Website',朋友介绍:'Friend referral',旧顾客介绍:'Past customer referral',其他:'Other'};
+const RES_ZH={没接:'📵 没接',跟进中:'💬 有聊',已报价:'💰 已报价',快成交:'🔥 快成交',成交:'✅ 成交',没兴趣:'❌ 没兴趣'};
+const RES_EN={没接:'No answer',跟进中:'Talked',已报价:'Quoted',快成交:'Almost',成交:'Closed',没兴趣:'Not interested'};
+const T={
+ zh:{loading:'载入中…',dueToday:'今天要打',overdue:'过期没打',active:'跟进中',wonMonth:'本月成交',add:'＋ 加顾客',bulk:'＋ 一次加很多号码',tToday:'要打的',tAll:'全部顾客',tChan:'渠道统计',
+  gOver:'⚠️ 过期没打',gToday:'📞 今天要打',g7:'未来 7 天',gLater:'之后',gNone:'还没定日期',emptyAll:'还没有顾客。按上面「＋ 加顾客」开始。',
+  noName:'(没名字)',noPhone:'没电话',budget:'预算',missN:n=>`没接 ${n} 次`,overP:'过期 ',todayP:'今天 ',noDate:'没定日期',
+  call:'📞 打',copy:'复制号码',rec:'记录这次',open:'打开',search:'搜名字 / 电话',allCh:'全部渠道',allSt:'全部状态',nCust:n=>`${n} 个顾客`,noMatch:'没有符合的顾客。',
+  chanTitle:'哪个渠道来的',chCol:'渠道',total:'总共',won:'成交',rate:'成交率',noData:'还没有资料',noCh:'没写渠道',
+  addTitle:'加顾客',cust:'顾客',name:'名字',phone:'电话',from:'从哪里来',status:'状态',need:'要什么女佣',area:'地区',next:'下次打电话',notes:'备注',history:'通话记录',
+  phName:'陈太',phNeed:'印尼 · 照顾老人',del:'删除',sureDel:'确定删除？',no:'不要',cancel:'取消',save:'保存',
+  tomorrow:'明天',d3:'3 天',w1:'1 礼拜',w2:'2 礼拜',talked:'聊了什么',phTalk:'例：嫌贵，要考虑菲律宾，礼拜六再打',thisCall:'这次通话',
+  needNP:'至少写名字或电话',dup:n=>'这个电话已经有了：'+n,pickRes:'先选这次的结果',
+  saved:'已保存',recorded:'已记录',deleted:'已删除',saveFail:'保存失败，检查网络再试',delFail:'删除失败',copied:p=>'已复制 '+p,
+  bulkTitle:'加以前没成交的号码',bulkHelp:'一行一个号码，后面可以写名字和备注。例：',old:'以前没成交',oldF:'只看以前没成交',preview:'看一下',addN:n=>`加进去 ${n} 个`,skipN:n=>`${n} 个号码已经有了，会跳过`,noNums:'找不到号码，每行要有电话号码',addedN:n=>`已加入 ${n} 个`,nextOpt:'什么时候打',oldMark:'这是以前没成交的顾客',colRemark:'备注',back:'返回',adding:'加入中…',
+  pw:'公司密码',login:'登入',loginFail:'密码不对',logout:'登出',yourName:'你的名字',askName:'你是谁？记录电话时会写上你的名字',change:'换人',by:'由',staffCol:'谁打的',
+  csv:'下载 Excel 备份',loadFail:'连不上，检查网络',setupNeeded:'系统还没设定好：请在 calllist.html 最上面填 SUPABASE_URL 和 SUPABASE_KEY'},
+ en:{loading:'Loading…',dueToday:'Call today',overdue:'Overdue',active:'Following up',wonMonth:'Closed this month',add:'＋ Add customer',bulk:'＋ Add many numbers at once',tToday:'To call',tAll:'All customers',tChan:'By channel',
+  gOver:'⚠️ Overdue',gToday:'📞 Call today',g7:'Next 7 days',gLater:'Later',gNone:'No date set',emptyAll:'No customers yet. Tap "＋ Add customer" to start.',
+  noName:'(no name)',noPhone:'No phone',budget:'Budget',missN:n=>`No answer ×${n}`,overP:'Overdue ',todayP:'Today ',noDate:'No date set',
+  call:'📞 Call',copy:'Copy number',rec:'Log call',open:'Open',search:'Search name / phone',allCh:'All channels',allSt:'All statuses',nCust:n=>`${n} customers`,noMatch:'No matching customers.',
+  chanTitle:'Where customers come from',chCol:'Channel',total:'Total',won:'Closed',rate:'Close rate',noData:'No data yet',noCh:'No channel',
+  addTitle:'Add customer',cust:'Customer',name:'Name',phone:'Phone',from:'Came from',status:'Status',need:'Helper wanted',area:'Area',next:'Next call',notes:'Notes',history:'Call history',
+  phName:'Mrs Tan',phNeed:'Indonesian · elderly care',del:'Delete',sureDel:'Delete for sure?',no:'No',cancel:'Cancel',save:'Save',
+  tomorrow:'Tomorrow',d3:'3 days',w1:'1 week',w2:'2 weeks',talked:'What was said',phTalk:'e.g. Too expensive, considering Filipino, call Saturday',thisCall:'This call',
+  needNP:'Enter at least a name or phone',dup:n=>'This phone is already in the list: '+n,pickRes:'Pick a result first',
+  saved:'Saved',recorded:'Logged',deleted:'Deleted',saveFail:"Couldn't save — check internet and retry",delFail:"Couldn't delete",copied:p=>'Copied '+p,
+  bulkTitle:'Add past numbers that did not close',bulkHelp:'One number per line; name and remark after it are optional. e.g.',old:'Past, not closed',oldF:'Only past not-closed',preview:'Preview',addN:n=>`Add ${n}`,skipN:n=>`${n} numbers already in the list will be skipped`,noNums:'No phone numbers found — each line needs a number',addedN:n=>`Added ${n}`,nextOpt:'When to call',oldMark:'Past customer who did not close',colRemark:'Remark',back:'Back',adding:'Adding…',
+  pw:'Company password',login:'Log in',loginFail:'Wrong password',logout:'Log out',yourName:'Your name',askName:'Who are you? Your name is saved with each call you log',change:'Change',by:'by',staffCol:'Called by',
+  csv:'Download Excel backup',loadFail:"Can't connect — check internet",setupNeeded:'Not set up yet: fill in SUPABASE_URL and SUPABASE_KEY at the top of calllist.html'}
+};
+const L=k=>`${T.zh[k]}<span class="en">(${T.en[k]})</span>`;
+const P=k=>`${T.zh[k]} (${T.en[k]})`;
+const LF=(k,a)=>`${esc(T.zh[k](a))}<span class="en">(${esc(T.en[k](a))})</span>`;
+const PF=(k,a)=>`${T.zh[k](a)} (${T.en[k](a)})`;
+const V=v=>VAL_EN[v]?`${v} (${VAL_EN[v]})`:(v||'');
+const WD=['日','一','二','三','四','五','六'];
+const active=c=>c.status!=='成交'&&c.status!=='没兴趣';
+const ymd=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>{if(!s)return '';const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return `${d}/${m} (${WD[new Date(y,m-1,d).getDay()]})`};
+const digits=s=>String(s||'').replace(/\D/g,'');
+const wa=p=>{let d=digits(p);if(!d)return '';if(d[0]==='0')d='6'+d;return 'https://wa.me/'+d};
+const pill=s=>`<span class="pill st" style="background:${STC[s]||'#6b7280'}">${esc(V(s))}</span>`;
+let sb=null,C=[],tab='today',loaded=false,fQ='',fCh='',fSt='',fOld=false,me='';
+try{me=localStorage.getItem('m1-staff')||''}catch(e){}
+
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;$('#toastbox').appendChild(e);setTimeout(()=>e.remove(),2600)}
+const closeModal=()=>{$('#layer').innerHTML='';render()};
+const modal=h=>{$('#layer').innerHTML=`<div class="shade"><div class="modal">${h}</div></div>`};
+
+/* ---------- database ---------- */
+const FIELDS={name:'name',phone:'phone',channel:'channel',need:'need',area:'area',budget:'budget',status:'status',created:'created',nextCall:'next_call',lastCall:'last_call',closedDate:'closed_date',notes:'notes',log:'log',miss:'miss',old:'old'};
+const fromRow=r=>{const c={id:r.id};for(const[k,col] of Object.entries(FIELDS))c[k]=r[col];c.log=c.log||[];c.miss=c.miss||0;for(const k of ['nextCall','lastCall','closedDate','created'])c[k]=c[k]||'';return c};
+const toRow=c=>{const r={};for(const[k,col] of Object.entries(FIELDS)){let v=c[k];if(['nextCall','lastCall','closedDate','created'].includes(k)&&!v)v=null;r[col]=v==null&&!['nextCall','lastCall','closedDate','created'].includes(k)?'':v}r.log=c.log||[];r.miss=c.miss||0;r.old=!!c.old;r.updated_by=me;return r};
+async function load(){
+  const {data,error}=await sb.from('calls').select('*').order('created',{ascending:false}).limit(5000);
+  if(error){toast(P('loadFail'));return}
+  C=data.map(fromRow);loaded=true;if(!$('#layer').innerHTML)render();
+}
+async function save(c){const {error}=await sb.from('calls').update(toRow(c)).eq('id',c.id);if(error)throw error;await load()}
+async function insert(c){const {error}=await sb.from('calls').insert(toRow(c));if(error)throw error}
+async function remove(id){const {error}=await sb.from('calls').delete().eq('id',id);if(error)throw error;await load()}
+
+/* ---------- views ---------- */
+function stats(){
+  const t=today(),A=C.filter(active);
+  const due=A.filter(c=>c.nextCall===t).length,over=A.filter(c=>c.nextCall&&c.nextCall<t).length;
+  const won=C.filter(c=>c.status==='成交'&&(c.closedDate||'').startsWith(t.slice(0,7))).length;
+  const s=(n,l,col)=>`<div class="stat"><b style="${n&&col?'color:'+col:''}">${n}</b><span>${l}</span></div>`;
+  return `<div class="stats">${s(due,L('dueToday'),'var(--warn)')}${s(over,L('overdue'),'var(--bad)')}${s(A.length,L('active'))}${s(won,L('wonMonth'),'var(--ok)')}</div>`;
+}
+function item(c){
+  const t=today(),cls=!c.nextCall?'':c.nextCall<t?'over':c.nextCall===t?'today':'';
+  const last=(c.log||[]).slice(-1)[0],w=wa(c.phone);
+  const meta=[V(c.channel),c.need,c.area,c.budget?P('budget')+' '+c.budget:''].filter(Boolean).map(esc).join(' · ');
+  return `<div class="cust">
+   <div class="top"><b>${c.name?esc(c.name):L('noName')}</b>${pill(c.status)}${c.old?`<span class="pill">${esc(P('old'))}</span>`:''}${c.miss?`<span class="pill">${LF('missN',c.miss)}</span>`:''}<span class="sp"></span>
+    ${active(c)?`<span class="due ${cls}">${c.nextCall?(cls==='over'?esc(T.zh.overP):cls==='today'?esc(T.zh.todayP):'')+nice(c.nextCall):L('noDate')}</span>`:`<span class="due">${esc(nice(c.closedDate))}</span>`}</div>
+   <div><span class="phone">${c.phone?esc(c.phone):L('noPhone')}</span>${meta?`<div class="meta">${meta}</div>`:''}</div>
+   ${last?`<div class="last">📝 ${esc(nice(last.d))} · ${esc(last.r?V(last.r)+' · ':'')}${esc(last.t||'')}${last.by?` <span class="meta">— ${esc(last.by)}</span>`:''}</div>`:''}
+   <div class="acts">
+    ${c.phone?`<a class="btn sm" href="tel:${esc(digits(c.phone))}">${L('call')}</a>`:''}
+    ${w?`<a class="btn sm" href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}
+    ${c.phone?`<button class="btn sm" data-a="copy" data-id="${c.id}">${L('copy')}</button>`:''}
+    <span class="sp"></span>
+    ${active(c)?`<button class="btn sm pri" data-a="rec" data-id="${c.id}">${L('rec')}</button>`:''}
+    <button class="btn sm" data-a="edit" data-id="${c.id}">${L('open')}</button></div></div>`;
+}
+const byNext=(a,b)=>(a.nextCall||'9999').localeCompare(b.nextCall||'9999')||ST.indexOf(b.status)-ST.indexOf(a.status);
+function vToday(){
+  const t=today(),wk=addDays(7),A=C.filter(active).sort(byNext);
+  const G=[['over',L('gOver'),A.filter(c=>c.nextCall&&c.nextCall<t)],['today',L('gToday'),A.filter(c=>c.nextCall===t)],['',L('g7'),A.filter(c=>c.nextCall>t&&c.nextCall<=wk)],['',L('gLater'),A.filter(c=>c.nextCall>wk)],['',L('gNone'),A.filter(c=>!c.nextCall)]].filter(g=>g[2].length);
+  return `<div class="card">${G.length?G.map(([k,h,X])=>`<div class="grp ${k}">${h} (${X.length})</div>${X.map(item).join('')}`).join(''):`<div class="empty">${L('emptyAll')}</div>`}</div>`;
+}
+function vAll(){
+  const q=fQ.toLowerCase();
+  const X=C.filter(c=>(!fOld||c.old)&&(!fCh||c.channel===fCh)&&(!fSt||c.status===fSt)&&(!q||[c.name,c.phone,c.area,c.need,c.notes].join(' ').toLowerCase().includes(q)));
+  return `<div class="card"><div class="bar"><input id="fq" placeholder="${esc(P('search'))}" value="${esc(fQ)}" style="flex:1;min-width:140px">
+   <select id="fch" style="width:auto"><option value="">${P('allCh')}</option>${CH.map(x=>`<option value="${x}" ${fCh===x?'selected':''}>${V(x)}</option>`).join('')}</select>
+   <select id="fst" style="width:auto"><option value="">${P('allSt')}</option>${ST.map(x=>`<option value="${x}" ${fSt===x?'selected':''}>${V(x)}</option>`).join('')}</select></div>
+   <label class="bar" style="margin-top:8px;font-size:13px"><input type="checkbox" id="fold" style="width:auto" ${fOld?'checked':''}> ${esc(P('oldF'))}</label>
+   <div class="bar" style="margin-top:6px"><p class="sub" style="margin:0">${LF('nCust',X.length)}</p><span class="sp"></span><button class="btn sm" data-a="csv">${L('csv')}</button></div>
+   ${X.map(item).join('')||`<div class="empty">${L('noMatch')}</div>`}</div>`;
+}
+function vChan(){
+  const rows=[...CH,''].map(ch=>{const X=C.filter(c=>(c.channel||'')===ch);return {ch:ch?V(ch):P('noCh'),n:X.length,a:X.filter(active).length,w:X.filter(c=>c.status==='成交').length}}).filter(r=>r.n);
+  return `<div class="card"><h2>${L('chanTitle')}</h2><table style="margin-top:8px"><thead><tr><th>${L('chCol')}</th><th class="n">${L('total')}</th><th class="n">${L('active')}</th><th class="n">${L('won')}</th><th class="n">${L('rate')}</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.ch)}</td><td class="n">${r.n}</td><td class="n">${r.a}</td><td class="n">${r.w}</td><td class="n">${Math.round(r.w/r.n*100)}%</td></tr>`).join('')||`<tr><td colspan="5" class="empty">${L('noData')}</td></tr>`}</tbody></table></div>`;
+}
+function render(){
+  if(!sb||!loaded)return;
+  $('#who').innerHTML=`<div class="bar" style="gap:6px"><span class="pill inl">👤 ${esc(me||'?')}</span><button class="btn sm" data-a="name">${L('change')}</button><button class="btn sm" data-a="logout">${L('logout')}</button></div>`;
+  const tabs=[['today',L('tToday')],['all',L('tAll')],['chan',L('tChan')]].map(([k,t])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${tab===k}">${t}</button>`).join('');
+  const v=tab==='all'?vAll():tab==='chan'?vChan():vToday();
+  $('#main').innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">${stats()}<button class="btn pri big" data-a="new">${L('add')}</button><button class="btn" data-a="bulk" style="width:100%">${L('bulk')}</button><div class="tabs" role="tablist">${tabs}</div>${v}</div>`;
+  const fq=$('#fq');if(fq)fq.oninput=()=>{fQ=fq.value;const p=fq.selectionStart;render();const n=$('#fq');n.focus();n.setSelectionRange(p,p)};
+  const fch=$('#fch');if(fch)fch.onchange=()=>{fCh=fch.value;render()};
+  const fst=$('#fst');if(fst)fst.onchange=()=>{fSt=fst.value;render()};
+  const fo=$('#fold');if(fo)fo.onchange=()=>{fOld=fo.checked;render()};
+}
+
+/* ---------- forms ---------- */
+const dayBtns=id=>`<div class="bar">${[['tomorrow',1],['d3',3],['w1',7],['w2',14]].map(([l,d])=>`<button class="btn sm" type="button" data-day="${d}" data-for="${id}">${L(l)}</button>`).join('')}</div>`;
+const bindDays=()=>document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{document.getElementById(b.dataset.for).value=addDays(+b.dataset.day)});
+function editForm(c){
+  const n=!c;c=c||{name:'',phone:'',channel:'',need:'',area:'',budget:'',status:'新顾客',created:today(),nextCall:addDays(1),notes:'',log:[],miss:0,old:false};
+  const I=(id,l,v,t,ph)=>`<label>${l}<input id="${id}" type="${t||'text'}" value="${esc(v)}" ${ph?`placeholder="${esc(ph)}"`:''}></label>`;
+  const S=(id,l,o,v)=>`<label>${l}<select id="${id}"><option value=""></option>${o.map(x=>`<option value="${x}" ${v===x?'selected':''}>${V(x)}</option>`).join('')}</select></label>`;
+  modal(`<h2>${n?L('addTitle'):(c.name?esc(c.name):L('cust'))}</h2>
+   <div class="grid2">${I('e_name',L('name'),c.name,'',P('phName'))}${I('e_phone',L('phone'),c.phone,'tel','012-3456789')}</div>
+   <div class="grid2">${S('e_ch',L('from'),CH,c.channel)}${S('e_st',L('status'),ST,c.status)}</div>
+   ${I('e_need',L('need'),c.need,'',P('phNeed'))}
+   <div class="grid2">${I('e_area',L('area'),c.area,'','Puchong')}${I('e_budget',L('budget'),c.budget,'','RM1800')}</div>
+   <label class="chk"><input type="checkbox" id="e_old" ${c.old?'checked':''}> ${esc(P('oldMark'))}</label>
+   ${I('e_next',L('next'),c.nextCall,'date')}${dayBtns('e_next')}
+   <label>${L('notes')}<textarea id="e_notes" rows="2">${esc(c.notes)}</textarea></label>
+   ${(c.log||[]).length?`<div><div class="grp" style="margin-top:0">${L('history')}</div><div class="log">${c.log.slice().reverse().map(l=>`<div><b>${esc(nice(l.d))}</b>${esc(l.r?V(l.r)+' · ':'')}${esc(l.t||'')}${l.by?` <span class="meta">— ${esc(l.by)}</span>`:''}</div>`).join('')}</div></div>`:''}
+   <div class="bar" id="dz">${n?'':`<button class="btn danger" id="del">${L('del')}</button>`}<span class="sp"></span><button class="btn" id="cx">${L('cancel')}</button><button class="btn pri" id="sv">${L('save')}</button></div>`);
+  bindDays();$('#cx').onclick=closeModal;
+  if(!n)$('#del').onclick=()=>{$('#dz').innerHTML=`<span>${L('sureDel')}</span><span class="sp"></span><button class="btn" id="k">${L('no')}</button><button class="btn danger" id="d2">${L('del')}</button>`;$('#k').onclick=()=>editForm(c);$('#d2').onclick=async()=>{try{await remove(c.id);closeModal();toast(P('deleted'))}catch(e){toast(P('delFail'))}}};
+  $('#sv').onclick=async()=>{
+    const o={...c,name:$('#e_name').value.trim(),phone:$('#e_phone').value.trim(),channel:$('#e_ch').value,status:$('#e_st').value||'新顾客',need:$('#e_need').value.trim(),area:$('#e_area').value.trim(),budget:$('#e_budget').value.trim(),nextCall:$('#e_next').value,notes:$('#e_notes').value.trim(),old:$('#e_old').checked};
+    if(!o.name&&!o.phone){toast(P('needNP'));return}
+    if(n){const p=digits(o.phone);const dup=p.length>=7&&C.find(x=>digits(x.phone).slice(-9)===p.slice(-9));if(dup){toast(PF('dup',dup.name||dup.phone));return}}
+    if(active(o)){o.closedDate=''}else{o.nextCall='';o.closedDate=o.closedDate||today()}
+    $('#sv').disabled=true;
+    try{if(n){await insert(o);await load()}else await save(o);closeModal();toast(P('saved'))}catch(e){$('#sv').disabled=false;toast(P('saveFail'))}
+  };
+}
+function recForm(c){
+  let r='';
+  modal(`<h2>${c.name?esc(c.name):esc(c.phone)} · ${L('thisCall')}</h2>
+   <div class="res">${RES.map(k=>`<button type="button" data-r="${k}" aria-pressed="false">${RES_ZH[k]}<span class="en">(${RES_EN[k]})</span></button>`).join('')}</div>
+   <label>${L('talked')}<textarea id="r_t" rows="3" placeholder="${esc(P('phTalk'))}"></textarea></label>
+   <div id="nx"><label>${L('next')}<input id="r_n" type="date" value="${addDays(3)}"></label>${dayBtns('r_n')}</div>
+   <div class="bar"><span class="sp"></span><button class="btn" id="cx">${L('cancel')}</button><button class="btn pri" id="sv">${L('save')}</button></div>`);
+  bindDays();$('#cx').onclick=closeModal;
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{
+    r=b.dataset.r;document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    $('#nx').style.display=(r==='成交'||r==='没兴趣')?'none':'';
+    if(r==='没接')$('#r_n').value=addDays(1);
+  });
+  $('#sv').onclick=async()=>{
+    if(!r){toast(P('pickRes'));return}
+    const t=$('#r_t').value.trim(),d=today();
+    const o={...c,lastCall:d,log:[...(c.log||[]),{d,r,t,by:me}]};
+    if(r==='没接'){o.miss=(c.miss||0)+1}else{o.miss=0;o.status=r}
+    if(active(o)){o.nextCall=$('#r_n').value;o.closedDate=''}else{o.nextCall='';o.closedDate=d}
+    $('#sv').disabled=true;
+    try{await save(o);closeModal();toast(P('recorded'))}catch(e){$('#sv').disabled=false;toast(P('saveFail'))}
+  };
+}
+function parseLines(txt){
+  const out=[];
+  txt.split(/\n+/).forEach(line=>{
+    const m=line.match(/(\+?\d[\d\s-]{7,}\d)/);if(!m)return;
+    const phone=m[1].replace(/\s+/g,' ').trim();
+    let rest=(line.slice(0,m.index)+' '+line.slice(m.index+m[1].length)).replace(/^[\s,，:：\-|]+|[\s,，:：\-|]+$/g,'').trim();
+    let name='',remark='';
+    if(rest){const parts=rest.split(/[\s,，|]+/);
+      const title=/^(mr|mrs|ms|miss|madam|mdm|puan|encik|cik|dato'?|datin|dr|uncle|aunty|auntie)\.?$/i;
+      let k=parts.length>1&&title.test(parts[0])?2:1;
+      if(parts.length>k){name=parts.slice(0,k).join(' ');remark=parts.slice(k).join(' ')}
+      else if(parts.length===k&&k===2){name=rest}
+      else if(rest.length<=6||/^[A-Za-z]+$/.test(rest))name=rest;else remark=rest}
+    out.push({phone,name,remark});
+  });
+  return out;
+}
+function bulkForm(keep){
+  modal(`<h2>${L('bulkTitle')}</h2>
+   <p class="sub" style="margin:0">${L('bulkHelp')}<br>012-3456789 陈太 嫌贵<br>016-8889999 Mrs Lee 要菲律宾，预算不够<br>0177778888</p>
+   <textarea id="b_t" rows="8" placeholder="012-3456789 陈太 嫌贵"></textarea>
+   <label>${L('nextOpt')}<input id="b_n" type="date" value=""></label>${dayBtns('b_n')}
+   <div class="bar"><span class="sp"></span><button class="btn" id="cx">${L('cancel')}</button><button class="btn pri" id="pv">${L('preview')}</button></div>`);
+  if(keep){$('#b_t').value=keep.t;$('#b_n').value=keep.n}
+  bindDays();$('#cx').onclick=closeModal;
+  $('#pv').onclick=()=>{
+    const t=$('#b_t').value,nx=$('#b_n').value,rows=parseLines(t);
+    if(!rows.length){toast(P('noNums'));return}
+    const seen=new Set(C.map(c=>digits(c.phone).slice(-9)).filter(x=>x.length>=7));
+    const add=[],skip=[];
+    rows.forEach(r=>{const k=digits(r.phone).slice(-9);if(seen.has(k))skip.push(r);else{seen.add(k);add.push(r)}});
+    modal(`<h2>${L('bulkTitle')}</h2>
+     ${skip.length?`<p class="sub" style="color:var(--warn);margin:0">${LF('skipN',skip.length)}</p>`:''}
+     <div style="max-height:50vh;overflow:auto"><table><thead><tr><th>${L('phone')}</th><th>${L('name')}</th><th>${L('colRemark')}</th></tr></thead><tbody>${add.map(r=>`<tr><td>${esc(r.phone)}</td><td>${esc(r.name)}</td><td>${esc(r.remark)}</td></tr>`).join('')}</tbody></table></div>
+     <div class="bar"><button class="btn" id="bk">${L('back')}</button><span class="sp"></span><button class="btn pri" id="sv" ${add.length?'':'disabled'}>${LF('addN',add.length)}</button></div>`);
+    $('#bk').onclick=()=>bulkForm({t,n:nx});
+    $('#sv').onclick=async()=>{
+      const b=$('#sv');b.disabled=true;b.innerHTML=L('adding');
+      const rowsToAdd=add.map(r=>toRow({name:r.name,phone:r.phone,channel:'',need:'',area:'',budget:'',status:'跟进中',created:today(),nextCall:nx,notes:r.remark,log:[],miss:0,old:true,closedDate:''}));
+      const {error}=await sb.from('calls').insert(rowsToAdd);
+      if(error){b.disabled=false;b.innerHTML=LF('addN',add.length);toast(P('saveFail'));return}
+      await load();closeModal();toast(PF('addedN',add.length));
+    };
+  };
+}
+function nameForm(first){
+  modal(`<h2>${L('askName')}</h2><label>${L('yourName')}<input id="n_n" value="${esc(me)}" placeholder="Amy"></label>
+   <div class="bar"><span class="sp"></span>${first?'':`<button class="btn" id="cx">${L('cancel')}</button>`}<button class="btn pri" id="sv">${L('save')}</button></div>`);
+  if(!first)$('#cx').onclick=closeModal;
+  $('#n_n').focus();
+  $('#sv').onclick=()=>{const v=$('#n_n').value.trim();if(!v)return;me=v;try{localStorage.setItem('m1-staff',me)}catch(e){}closeModal()};
+}
+function csv(){
+  const H=['登记日期 Date added','名字 Name','电话 Phone','渠道 Channel','要什么女佣 Helper wanted','地区 Area','预算 Budget','状态 Status','以前没成交 Past not closed','最近打 Last call','下次打 Next call','备注 Notes','最近记录 Last log'];
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const lines=[H.map(q).join(',')].concat(C.map(c=>{const l=(c.log||[]).slice(-1)[0];return [c.created,c.name,c.phone,c.channel,c.need,c.area,c.budget,c.status,c.old?'Y':'',c.lastCall,c.nextCall,c.notes,l?`${l.d} ${l.r||''} ${l.t||''} ${l.by||''}`:''].map(q).join(',')}));
+  const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Maju One Call List ${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+
+/* ---------- login ---------- */
+function loginView(){
+  $('#who').innerHTML='';
+  $('#main').innerHTML=`<div class="card login"><h2>${L('login')}</h2><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)">${L('pw')}<input id="pw" type="password" autocomplete="current-password"></label><button class="btn pri big" id="go">${L('login')}</button></div>`;
+  const go=async()=>{const b=$('#go');b.disabled=true;
+    const {error}=await sb.auth.signInWithPassword({email:LOGIN_EMAIL,password:$('#pw').value});
+    b.disabled=false;if(error){toast(P('loginFail'));return}start()};
+  $('#go').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#pw').focus();
+}
+async function start(){
+  $('#main').innerHTML=`<div class="card empty">${L('loading')}</div>`;
+  await load();
+  if(!loaded){$('#main').innerHTML=`<div class="card empty">${L('loadFail')}</div>`;return}
+  render();
+  if(!me)nameForm(true);
+}
+
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-a],[data-t]');if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;render();return}
+  const a=t.dataset.a,c=C.find(x=>x.id===t.dataset.id);
+  if(a==='new')editForm();else if(a==='bulk')bulkForm();else if(a==='edit'&&c)editForm(c);else if(a==='rec'&&c)recForm(c);
+  else if(a==='name')nameForm(false);
+  else if(a==='csv')csv();
+  else if(a==='logout'){await sb.auth.signOut();C=[];loaded=false;loginView()}
+  else if(a==='copy'&&c){try{await navigator.clipboard.writeText(c.phone);toast(PF('copied',c.phone))}catch(_){toast(c.phone)}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded)load()});
+setInterval(()=>{if(loaded&&!document.hidden)load()},60000);
+
+if(SUPABASE_URL.startsWith('PASTE')||!window.supabase){$('#main').innerHTML=`<div class="card empty">${L('setupNeeded')}</div>`;return}
+sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+sb.auth.getSession().then(({data})=>{if(data&&data.session)start();else loginView()});
+})();
+</script>
+</body></html>
