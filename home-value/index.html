@@ -45,6 +45,16 @@ header{background:var(--cream);border-bottom:1px solid var(--line)}
 .step{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;margin:0 0 2px;color:var(--maroon)}
 .step i{font-style:normal;flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--maroon);color:var(--cream);display:flex;align-items:center;justify-content:center;font-size:14px}
 .step-sub{font-size:13px;color:var(--muted);margin:0 0 12px 34px}
+.quick{background:var(--cream);border:1.5px dashed var(--gold-d);border-radius:16px;padding:12px;margin-bottom:20px}
+.quick-t{font-weight:900;font-size:16px;color:var(--maroon);text-align:center;line-height:1.3;margin-bottom:10px}
+.quick-t .en{font-size:12px;font-weight:500}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.presets button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:92px;border-radius:14px;border:1.5px solid var(--line);background:var(--white);font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;line-height:1.25;padding:8px 4px;touch-action:manipulation}
+.presets button .pi{font-size:28px;line-height:1.1}
+.presets button .en{font-size:10.5px}
+.presets button[aria-pressed=true]{background:var(--maroon);border-color:var(--maroon);color:var(--cream)}
+.presets button[aria-pressed=true] .en{color:#F3DCDC}
+.or{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0}
 .days{display:flex;gap:8px;margin-bottom:22px}
 .days button{flex:1;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;line-height:1.2;padding:4px}
 .days button .en{font-size:11px}
@@ -131,7 +141,7 @@ footer a{font-weight:700}
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(250,240,228,.97);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
 .sticky .in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .sticky .sum{flex:1;line-height:1.2}
-.sticky .sum span{font-size:11px;color:var(--muted);display:block}
+.sticky .sum>span{font-size:11px;color:var(--muted);display:block}
 .sticky .sum b{white-space:nowrap;font-size:22px;color:var(--maroon);font-variant-numeric:tabular-nums}
 .sticky a{flex-shrink:0;background:var(--wa);color:#fff;text-decoration:none;font-weight:900;border-radius:12px;padding:8px 14px;text-align:center;font-size:15px;line-height:1.2}
 .sticky a .en{color:#fff;font-size:10.5px;opacity:.9}
@@ -157,6 +167,15 @@ footer a{font-weight:700}
 
 <main class="wrap">
 <div class="card calc" id="calc">
+<div class="quick">
+<div class="quick-t">⚡ 懒得算？选一个最像你的 👇<span class="en">No time? Tap the one most like you</span></div>
+<div class="presets" id="presets">
+<button type="button" data-p="home" aria-pressed="false"><span class="pi">👩‍🍼</span>全职妈妈<span class="en">Stay-at-home mum</span></button>
+<button type="button" data-p="work" aria-pressed="false"><span class="pi">💼</span>上班族妈妈<span class="en">Working mum</span></button>
+<button type="button" data-p="elder" aria-pressed="false"><span class="pi">👵</span>家有老人<span class="en">Caring for parents</span></button>
+</div>
+<p class="or">或者自己慢慢调整 ↓ · Or set your own hours below</p>
+</div>
 <p class="step"><i>1</i><span>每周做几天家务？</span></p>
 <p class="step-sub" style="margin-top:-2px">How many days a week?</p>
 <div class="days" id="days" role="group" aria-label="Days per week">
@@ -255,12 +274,19 @@ var TASKS=[
  {k:"o",ico:"🛒",zh:"其他家务",en:"Other chores",sub:"跑腿、倒垃圾、照顾宠物",subEn:"errands, rubbish, pets",rate:15,def:0.5}
 ];
 var MAX=8, STEP=0.5;
+var PRESETS={
+ home:{d:7,c:2.5,k:2,l:1,b:4,e:0,o:1},
+ work:{d:7,c:1,k:1,l:0.5,b:2,e:0,o:0.5},
+ elder:{d:7,c:1.5,k:1,l:1,b:0,e:3,o:0.5}
+};
+var preset=null;
 var state={d:7,h:{},r:{}};
 TASKS.forEach(function(t){state.h[t.k]=t.def;state.r[t.k]=t.rate;});
 
 // read shared link
 try{
  var q=new URLSearchParams(location.search);
+ if(q.has("p")&&PRESETS[q.get("p")]){preset=q.get("p");var P=PRESETS[preset];state.d=P.d;TASKS.forEach(function(t){state.h[t.k]=P[t.k];});}
  if(q.has("d")){var d=+q.get("d");if([5,6,7].indexOf(d)>-1)state.d=d;}
  TASKS.forEach(function(t){
   if(q.has(t.k)){var v=parseFloat(q.get(t.k));if(isFinite(v))state.h[t.k]=Math.min(MAX,Math.max(0,Math.round(v/STEP)*STEP));}
@@ -288,7 +314,7 @@ TASKS.forEach(function(t){
  tr.innerHTML='<td>'+t.ico+' '+t.zh+' '+t.en+'</td><td>RM '+t.rate+' / hr</td>';
  rt.appendChild(tr);
  var s=$("s_"+t.k);s.value=state.h[t.k];
- s.addEventListener("input",function(){state.h[t.k]=+s.value;update();});
+ s.addEventListener("input",function(){state.h[t.k]=+s.value;preset=null;update();});
  var r=$("r_"+t.k);r.value=state.r[t.k];
  r.addEventListener("input",function(){var v=parseFloat(r.value);state.r[t.k]=isFinite(v)&&v>=0?Math.min(v,500):0;update();});
 });
@@ -296,11 +322,20 @@ wrap.addEventListener("click",function(e){
  var b=e.target.closest("button[data-k]");if(!b)return;
  var k=b.getAttribute("data-k");
  var v=Math.min(MAX,Math.max(0,state.h[k]+STEP*(+b.getAttribute("data-s"))));
- state.h[k]=v;$("s_"+k).value=v;update();
+ state.h[k]=v;$("s_"+k).value=v;preset=null;update();
 });
 $("days").addEventListener("click",function(e){
  var b=e.target.closest("button[data-d]");if(!b)return;
- state.d=+b.getAttribute("data-d");update();
+ state.d=+b.getAttribute("data-d");preset=null;update();
+});
+$("presets").addEventListener("click",function(e){
+ var b=e.target.closest("button[data-p]");if(!b)return;
+ preset=b.getAttribute("data-p");var P=PRESETS[preset];
+ state.d=P.d;TASKS.forEach(function(t){state.h[t.k]=P[t.k];$("s_"+t.k).value=P[t.k];});
+ update();
+ var r=$("result"),top=r.getBoundingClientRect().top+window.pageYOffset-12;
+ try{window.scrollTo({top:top,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});}catch(err){window.scrollTo(0,top);}
+ r.animate&&r.animate([{transform:"scale(.97)"},{transform:"scale(1)"}],{duration:350,easing:"ease-out"});
 });
 
 var calc={};
@@ -313,6 +348,7 @@ function compute(){
 
 function update(){
  calc=compute();
+ Array.prototype.forEach.call($("presets").children,function(b){b.setAttribute("aria-pressed",b.getAttribute("data-p")===preset?"true":"false");});
  Array.prototype.forEach.call($("days").children,function(b){b.setAttribute("aria-pressed",+b.getAttribute("data-d")===state.d?"true":"false");});
  TASKS.forEach(function(t){
   $("v_"+t.k).textContent=hrs(state.h[t.k]);
