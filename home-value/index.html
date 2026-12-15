@@ -113,6 +113,18 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .btn-wa{background:var(--wa);border-color:var(--wa);color:#fff;box-shadow:0 6px 16px rgba(31,138,76,.3)}
 .btn-s{background:var(--white);color:var(--maroon)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(42,26,30,.6);display:none;align-items:flex-end;justify-content:center;padding:0}
+.modal.show{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:18px;color:var(--maroon);text-align:center}
+.sheet h3 .en{font-size:12px}
+.sheet .hint{text-align:center;font-size:13px;color:var(--muted);margin:0 0 12px}
+.sheet img{display:block;width:100%;max-width:420px;margin:0 auto 12px;border-radius:14px;border:1px solid var(--line);-webkit-touch-callout:default;user-select:auto}
+.sheet .opts{display:grid;gap:10px}
+.sheet a.btn,.sheet button.btn{min-height:52px;font-size:16px}
+.btn-fb{background:#1877F2;border-color:#1877F2;color:#fff}
+.sheet textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--white);color:var(--ink);resize:none}
+.close{background:transparent;border:0;font:inherit;color:var(--muted);font-weight:700;width:100%;min-height:46px;margin-top:6px;cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 
@@ -260,6 +272,29 @@ No. 21-2 Jalan Puteri 4/6, Bandar Puteri, 47100 Puchong, Selangor<br>
 <a id="waSticky" href="https://wa.me/60185771089" target="_blank" rel="noopener">WhatsApp 咨询<span class="en">Ask us</span></a>
 </div>
 </div>
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+<div class="sheet">
+<h3 id="shareTitle">分享你的结果<span class="en">Share your result</span></h3>
+<div class="opts">
+<a class="btn btn-wa" id="waShare" href="#" target="_blank" rel="noopener">💬 分享到 WhatsApp<span class="en">Share on WhatsApp</span></a>
+<a class="btn btn-fb" id="fbShare" href="#" target="_blank" rel="noopener">📘 分享到 Facebook<span class="en">Share on Facebook</span></a>
+<button type="button" class="btn btn-s" id="copyBtn">🔗 复制文字和链接<span class="en">Copy text &amp; link</span></button>
+<textarea id="shareText" rows="5" readonly aria-label="Share text"></textarea>
+</div>
+<button type="button" class="close" data-close>关闭 · Close</button>
+</div>
+</div>
+<div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgTitle">
+<div class="sheet">
+<h3 id="imgTitle">你的结果图片<span class="en">Your result image</span></h3>
+<p class="hint">📱 长按图片 →「储存图片 / Save image」<br>Long-press the image to save it</p>
+<img id="resultImg" alt="家务价值结果 Home value result">
+<div class="opts">
+<a class="btn btn-s" id="dlLink" download="majuone-home-value.png" href="#">⬇️ 下载图片（电脑）<span class="en">Download (computer)</span></a>
+</div>
+<button type="button" class="close" data-close>关闭 · Close</button>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -375,7 +410,7 @@ function update(){
 function shareURL(){
  var p=new URLSearchParams();p.set("d",state.d);
  TASKS.forEach(function(t){p.set(t.k,state.h[t.k]);if(state.r[t.k]!==t.rate)p.set("r"+t.k,state.r[t.k]);});
- return location.origin+location.pathname+"?"+p.toString();
+ return "https://majuone.com.my/home-value/?"+p.toString();
 }
 function lines(){
  var out=[];
@@ -403,10 +438,28 @@ function copy(text){
  if(navigator.clipboard&&window.isSecureContext){return navigator.clipboard.writeText(text);}
  return new Promise(function(res,rej){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy")?res():rej();}catch(e){rej(e);}document.body.removeChild(ta);});
 }
+function openModal(id){$(id).classList.add("show");document.body.style.overflow="hidden";}
+function closeModals(){Array.prototype.forEach.call(document.querySelectorAll(".modal"),function(m){m.classList.remove("show");});document.body.style.overflow="";}
+Array.prototype.forEach.call(document.querySelectorAll(".modal"),function(m){
+ m.addEventListener("click",function(e){if(e.target===m||e.target.hasAttribute("data-close"))closeModals();});
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModals();});
+function showShareSheet(){
+ var url=shareURL(),txt=shareText(),full=txt+" "+url;
+ $("waShare").href="https://wa.me/?text="+encodeURIComponent(full);
+ $("fbShare").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url)+"&quote="+encodeURIComponent(txt);
+ $("shareText").value=full;
+ openModal("shareModal");
+}
+$("copyBtn").addEventListener("click",function(){
+ var ta=$("shareText");
+ copy(ta.value).then(function(){toast("已复制 · Copied!");},function(){ta.focus();ta.select();toast("请长按文字复制 · Long-press to copy");});
+});
 $("shareBtn").addEventListener("click",function(){
  var url=shareURL(),txt=shareText();
- if(navigator.share){navigator.share({title:"Home Value Calculator · Maju One",text:txt,url:url}).catch(function(){});}
- else{copy(txt+" "+url).then(function(){toast("已复制，可贴到 WhatsApp / Facebook · Copied!");},function(){prompt("复制这段文字 / Copy this:",txt+" "+url);});}
+ if(navigator.share){
+  navigator.share({title:"Home Value Calculator · Maju One",text:txt,url:url}).catch(function(err){if(!err||err.name!=="AbortError")showShareSheet();});
+ }else showShareSheet();
 });
 
 // result image
@@ -446,19 +499,25 @@ function makeImage(){
  return c;
 }
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function showImage(c){
+ var url=c.toDataURL("image/png");
+ $("resultImg").src=url;$("dlLink").href=url;
+ openModal("imgModal");
+}
 $("imgBtn").addEventListener("click",function(){
  var c=makeImage();
- c.toBlob(function(blob){
-  if(!blob){toast("无法生成图片 · Could not create image");return;}
-  var file=new File([blob],"majuone-home-value.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){
-   navigator.share({files:[file],title:"Home Value Calculator",text:shareText()+" "+shareURL()}).catch(function(){});
-  }else{
-   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="majuone-home-value.png";document.body.appendChild(a);a.click();
-   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
-   toast("图片已下载 · Image saved");
-  }
- },"image/png");
+ try{
+  c.toBlob(function(blob){
+   if(blob&&window.File&&navigator.canShare){
+    var file=new File([blob],"majuone-home-value.png",{type:"image/png"});
+    if(navigator.canShare({files:[file]})){
+     navigator.share({files:[file],title:"Home Value Calculator",text:shareText()+" "+shareURL()}).catch(function(err){if(!err||err.name!=="AbortError")showImage(c);});
+     return;
+    }
+   }
+   showImage(c);
+  },"image/png");
+ }catch(e){showImage(c);}
 });
 
 update();
