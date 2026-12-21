@@ -112,6 +112,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .btn .en{font-size:12px;font-weight:500;color:inherit;opacity:.88;margin-top:1px}
 .btn-wa{background:var(--wa);border-color:var(--wa);color:#fff;box-shadow:0 6px 16px rgba(31,138,76,.3)}
 .btn-s{background:var(--white);color:var(--maroon)}
+.ask{text-align:center;font-weight:900;font-size:20px;color:var(--maroon);line-height:1.35;margin-top:6px}
+.ask p{margin:6px 0 0;font-size:15px;font-weight:500;color:var(--ink)}
+.ask ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;text-align:left}
+.ask li{display:flex;gap:12px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;font-weight:700;color:var(--ink)}
+.ask li b{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--maroon);color:var(--cream);font-size:14px;display:flex;align-items:center;justify-content:center}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .modal{position:fixed;inset:0;z-index:70;background:rgba(42,26,30,.6);display:none;align-items:flex-end;justify-content:center;padding:0}
 .modal.show{display:flex}
@@ -213,12 +218,19 @@ footer a{font-weight:700}
 <div class="stat"><b id="dHrs">0</b><span>小时 / 天<span class="en">hours a day</span></span></div>
 <div class="stat"><b id="mHrs">0</b><span>小时 / 月<span class="en">hours a month</span></span></div>
 </div>
-<div class="bars" id="bars"></div>
+<div class="bars" id="bars" hidden></div>
 <div class="slogan">没有薪水，<em>不代表没有价值。</em><span class="en">No salary doesn't mean no value.</span>让家务有人帮，<em>让生活有时间。</em><span class="en">Let someone help with the housework — and give your life its time back.</span></div>
 </div>
 
 <div class="actions">
-<a class="btn btn-wa" id="waBtn" href="https://wa.me/60185771089" target="_blank" rel="noopener">💬 WhatsApp 咨询请帮佣<span class="en">Ask us about a helper on WhatsApp (your result is attached)</span></a>
+<div class="ask">还有一半答案：你家的帮手方案<span class="en">The other half: a helper plan for your home</span>
+<ul>
+<li><b>1</b><span>请帮佣每月大概要多少钱<span class="en">Estimated monthly cost of a helper</span></span></li>
+<li><b>2</b><span>你家适合怎样的帮忙安排<span class="en">What kind of help suits your home</span></span></li>
+<li><b>3</b><span>帮佣一天可以分担哪些家务<span class="en">What a helper can take off your hands each day</span></span></li>
+</ul>
+<p>免费，由 Maju One 职员在 WhatsApp 回复你。<span class="en">Free. Our staff will reply on WhatsApp.</span></p></div>
+<a class="btn btn-wa" id="waBtn" href="https://wa.me/60185771089" target="_blank" rel="noopener">💬 免费拿我家的方案<span class="en">Get my free plan on WhatsApp</span></a>
 <div class="row2">
 <button type="button" class="btn btn-s" id="shareBtn">📤 分享结果<span class="en">Share result</span></button>
 <button type="button" class="btn btn-s" id="imgBtn">🖼️ 保存图片<span class="en">Save image</span></button>
@@ -269,7 +281,7 @@ No. 21-2 Jalan Puteri 4/6, Bandar Puteri, 47100 Puchong, Selangor<br>
 <div class="sticky">
 <div class="in">
 <div class="sum"><span>每月家务价值 · Monthly value</span><b>RM <span id="sVal">0</span></b></div>
-<a id="waSticky" href="https://wa.me/60185771089" target="_blank" rel="noopener">WhatsApp 咨询<span class="en">Ask us</span></a>
+<a id="waSticky" href="https://wa.me/60185771089" target="_blank" rel="noopener">免费拿方案<span class="en">Get my free plan</span></a>
 </div>
 </div>
 <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -418,13 +430,10 @@ function lines(){
  return out.join("\n");
 }
 function waText(){
- return "Hi Maju One，我用了家务价值计算器 / I used the Home Value Calculator:\n\n"+
- "每天 / Per day:\n"+lines()+"\n"+
- "每周 "+state.d+" 天 / "+state.d+" days a week\n"+
- "总计每天 "+hrs(calc.dayHrs)+" 小时 / "+hrs(calc.dayHrs)+" hrs a day\n\n"+
- "估算每月价值 / Est. monthly value: RM "+fmt(calc.month)+"\n"+
- "估算每年价值 / Est. yearly value: RM "+fmt(calc.year)+"\n\n"+
- "我想了解请帮佣分担家务。/ I'd like to know more about hiring a helper.";
+ var n=calc.items.filter(function(i){return i.h>0;});
+ return "你好 Maju One，我想免费拿我家的帮手方案。\n"+
+ "每天家务约 "+hrs(calc.dayHrs)+" 小时："+n.map(function(i){return i.t.zh;}).join("、")+"\n\n"+
+ "Hi, please send me a free helper plan. About "+hrs(calc.dayHrs)+" hours of housework a day: "+n.map(function(i){return i.t.en;}).join(", ");
 }
 function shareText(){
  return "如果家务也有薪水，我每月值 RM "+fmt(calc.month)+"（一年约 RM "+fmt(calc.year)+"）！\n"+
