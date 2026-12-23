@@ -11,7 +11,7 @@
 <meta property="og:description" content="没有薪水，不代表没有价值。30 秒算出你的家务价值。No salary doesn't mean no value. Find out in 30 seconds.">
 <meta property="og:url" content="https://majuone.com.my/home-value/">
 <meta property="og:image" content="https://majuone.com.my/banner.jpg">
-<meta name="theme-color" content="#7A1F35">
+<meta name="theme-color" content="#FAF0E4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -164,6 +164,17 @@ footer a{font-weight:700}
 .sticky a .en{color:#fff;font-size:10.5px;opacity:.9}
 @media (min-width:700px){body{font-size:17px}.hero{padding:40px 0 80px}}
 .lk{filter:blur(11px);user-select:none;-webkit-user-select:none;display:inline-block}.sticky .lk{filter:blur(6px)}.unlock{margin:14px 0 4px}
+/* lighter look */
+.hero{background:linear-gradient(#FFF9EE,#FBE9C9);color:var(--maroon)}
+.hero h1 em,.year b,.slogan em,.result .lbl{color:var(--gold-d)}
+.hero p{color:var(--ink)}
+.hero h1 .en,.hero p .en,.result .lbl .en,.year .en,.stat .en,.slogan .en,.presets button[aria-pressed=true] .en,.days button[aria-pressed=true] .en{color:var(--muted)}
+.presets button[aria-pressed=true],.days button[aria-pressed=true]{background:#FFE9B8;border-color:#C98A14;color:var(--maroon)}
+.result{background:#FFF7E6;border:2px solid var(--gold);color:var(--maroon)}
+.year,.stat{background:#FFFFFF;border:1px solid var(--line)}
+.year{color:var(--ink)}.stat span{color:var(--ink)}
+.stat b{color:var(--maroon)}
+.slogan{border-top-color:var(--line)}
 </style>
 </head>
 <body>
@@ -213,7 +224,7 @@ footer a{font-weight:700}
 <div class="card result" id="result" aria-live="polite">
 <div class="lbl">你的家务每月价值约<span class="en">Your housework is worth about</span></div>
 <div class="big"><small>RM</small><span aria-label="已锁 locked"><span class="lk" aria-hidden="true">8,888</span></span></div>
-<div class="lbl" style="font-weight:500;color:#F3DCDC;font-size:13px">每月 / per month</div>
+<div class="lbl" style="font-weight:500;color:var(--muted);font-size:13px">每月 / per month</div>
 <a class="btn btn-wa unlock" id="waTop" href="https://wa.me/60185771089" target="_blank" rel="noopener">🔓 WhatsApp 免费看我值多少<span class="en">See my answer free on WhatsApp</span></a>
 <div class="stats">
 <div class="stat"><b id="dHrs">0</b><span>小时 / 天<span class="en">hours a day</span></span></div>
