@@ -163,6 +163,7 @@ footer a{font-weight:700}
 .sticky a{flex-shrink:0;background:var(--wa);color:#fff;text-decoration:none;font-weight:900;border-radius:12px;padding:8px 14px;text-align:center;font-size:15px;line-height:1.2}
 .sticky a .en{color:#fff;font-size:10.5px;opacity:.9}
 @media (min-width:700px){body{font-size:17px}.hero{padding:40px 0 80px}}
+.lk{filter:blur(11px);user-select:none;-webkit-user-select:none;display:inline-block}.sticky .lk{filter:blur(6px)}.unlock{margin:14px 0 4px}
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ footer a{font-weight:700}
 <div class="wrap">
 <div class="tag">家务价值计算器 · Home Value Calculator</div>
 <h1>如果家务也有薪水，<br><em>你值多少钱？</em><span class="en">If Housework Were Paid, How Much Would You Earn?</span></h1>
-<p>拉一拉，30 秒算出你每月的家务价值<span class="en">Slide to set your hours — see your result in 30 seconds</span></p>
+<p>拉一拉，30 秒算好，WhatsApp 免费看答案<span class="en">Set your hours, then see your answer free on WhatsApp</span></p>
 </div>
 </div>
 
@@ -211,30 +212,28 @@ footer a{font-weight:700}
 
 <div class="card result" id="result" aria-live="polite">
 <div class="lbl">你的家务每月价值约<span class="en">Your housework is worth about</span></div>
-<div class="big"><small>RM</small><span id="mVal">0</span></div>
+<div class="big"><small>RM</small><span aria-label="已锁 locked"><span class="lk" aria-hidden="true">8,888</span></span></div>
 <div class="lbl" style="font-weight:500;color:#F3DCDC;font-size:13px">每月 / per month</div>
-<div class="year">一年约 <b>RM <span id="yVal">0</span></b><span class="en">per year</span></div>
+<a class="btn btn-wa unlock" id="waTop" href="https://wa.me/60185771089" target="_blank" rel="noopener">🔓 WhatsApp 免费看我值多少<span class="en">See my answer free on WhatsApp</span></a>
 <div class="stats">
 <div class="stat"><b id="dHrs">0</b><span>小时 / 天<span class="en">hours a day</span></span></div>
 <div class="stat"><b id="mHrs">0</b><span>小时 / 月<span class="en">hours a month</span></span></div>
 </div>
-<div class="bars" id="bars" hidden></div>
+<div class="year">你一年做了 <b><span id="yHrs">0</span> 小时</b> 家务<span class="en">hours of housework a year</span></div>
 <div class="slogan">没有薪水，<em>不代表没有价值。</em><span class="en">No salary doesn't mean no value.</span>让家务有人帮，<em>让生活有时间。</em><span class="en">Let someone help with the housework — and give your life its time back.</span></div>
 </div>
 
 <div class="actions">
-<div class="ask">还有一半答案：你家的帮手方案<span class="en">The other half: a helper plan for your home</span>
+<div class="ask">按 WhatsApp，免费拿这些答案<span class="en">Get all this free on WhatsApp</span>
 <ul>
+<li><b>💰</b><span>你的家务每月值多少钱<span class="en">What your housework is worth a month</span></span></li>
 <li><b>1</b><span>请帮佣每月大概要多少钱<span class="en">Estimated monthly cost of a helper</span></span></li>
 <li><b>2</b><span>你家适合怎样的帮忙安排<span class="en">What kind of help suits your home</span></span></li>
 <li><b>3</b><span>帮佣一天可以分担哪些家务<span class="en">What a helper can take off your hands each day</span></span></li>
 </ul>
 <p>免费，由 Maju One 职员在 WhatsApp 回复你。<span class="en">Free. Our staff will reply on WhatsApp.</span></p></div>
-<a class="btn btn-wa" id="waBtn" href="https://wa.me/60185771089" target="_blank" rel="noopener">💬 免费拿我家的方案<span class="en">Get my free plan on WhatsApp</span></a>
-<div class="row2">
-<button type="button" class="btn btn-s" id="shareBtn">📤 分享结果<span class="en">Share result</span></button>
-<button type="button" class="btn btn-s" id="imgBtn">🖼️ 保存图片<span class="en">Save image</span></button>
-</div>
+<a class="btn btn-wa" id="waBtn" href="https://wa.me/60185771089" target="_blank" rel="noopener">🔓 WhatsApp 免费看答案<span class="en">See my answer free on WhatsApp</span></a>
+<button type="button" class="btn btn-s" id="shareBtn" style="width:100%">📤 叫朋友也来算<span class="en">Share with a friend</span></button>
 </div>
 
 <section>
@@ -253,11 +252,7 @@ footer a{font-weight:700}
 <div class="dbody">
 <p>每项家务的价值 = 每天时数 × 参考时薪 × 每周天数。<span class="en">Each task's value = hours per day × reference hourly rate × days per week.</span></p>
 <p>每月价值 = 每周价值 × 52 ÷ 12；每年价值 = 每周价值 × 52。<span class="en">Monthly value = weekly value × 52 ÷ 12. Yearly value = weekly value × 52.</span></p>
-<table>
-<thead><tr><th>家务 Task</th><th>参考时薪 Rate</th></tr></thead>
-<tbody id="rateTable"></tbody>
-</table>
-<p>参考时薪是根据巴生谷（雪隆）请兼职清洁、保姆、看护等服务的一般市场价格所作的保守估算，你可以在每项家务下方自行修改。<span class="en">Reference rates are conservative estimates based on typical Klang Valley market prices for part-time cleaning, babysitting and care services. You can change each rate under its task.</span></p>
+<p>参考时薪是根据巴生谷（雪隆）请兼职清洁、保姆、看护等服务的一般市场价格所作的保守估算。<span class="en">Reference rates are conservative estimates based on typical Klang Valley market prices for part-time cleaning, babysitting and care services.</span></p>
 </div>
 </details>
 <details>
@@ -280,8 +275,8 @@ No. 21-2 Jalan Puteri 4/6, Bandar Puteri, 47100 Puchong, Selangor<br>
 
 <div class="sticky">
 <div class="in">
-<div class="sum"><span>每月家务价值 · Monthly value</span><b>RM <span id="sVal">0</span></b></div>
-<a id="waSticky" href="https://wa.me/60185771089" target="_blank" rel="noopener">免费拿方案<span class="en">Get my free plan</span></a>
+<div class="sum"><span>每月家务价值 · Monthly value</span><b>RM <span class="lk" aria-hidden="true">8,888</span> 🔒</b></div>
+<a id="waSticky" href="https://wa.me/60185771089" target="_blank" rel="noopener">免费看答案<span class="en">See my answer</span></a>
 </div>
 </div>
 <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -292,17 +287,6 @@ No. 21-2 Jalan Puteri 4/6, Bandar Puteri, 47100 Puchong, Selangor<br>
 <a class="btn btn-fb" id="fbShare" href="#" target="_blank" rel="noopener">📘 分享到 Facebook<span class="en">Share on Facebook</span></a>
 <button type="button" class="btn btn-s" id="copyBtn">🔗 复制文字和链接<span class="en">Copy text &amp; link</span></button>
 <textarea id="shareText" rows="5" readonly aria-label="Share text"></textarea>
-</div>
-<button type="button" class="close" data-close>关闭 · Close</button>
-</div>
-</div>
-<div class="modal" id="imgModal" role="dialog" aria-modal="true" aria-labelledby="imgTitle">
-<div class="sheet">
-<h3 id="imgTitle">你的结果图片<span class="en">Your result image</span></h3>
-<p class="hint">📱 长按图片 →「储存图片 / Save image」<br>Long-press the image to save it</p>
-<img id="resultImg" alt="家务价值结果 Home value result">
-<div class="opts">
-<a class="btn btn-s" id="dlLink" download="majuone-home-value.png" href="#">⬇️ 下载图片（电脑）<span class="en">Download (computer)</span></a>
 </div>
 <button type="button" class="close" data-close>关闭 · Close</button>
 </div>
@@ -337,7 +321,6 @@ try{
  if(q.has("d")){var d=+q.get("d");if([5,6,7].indexOf(d)>-1)state.d=d;}
  TASKS.forEach(function(t){
   if(q.has(t.k)){var v=parseFloat(q.get(t.k));if(isFinite(v))state.h[t.k]=Math.min(MAX,Math.max(0,Math.round(v/STEP)*STEP));}
-  if(q.has("r"+t.k)){var r=parseFloat(q.get("r"+t.k));if(isFinite(r)&&r>=0&&r<=500)state.r[t.k]=r;}
  });
 }catch(e){}
 
@@ -346,7 +329,7 @@ function fmt(n){return Math.round(n).toLocaleString("en-MY");}
 function hrs(n){return (Math.round(n*10)/10).toString();}
 
 // build task rows
-var wrap=$("tasks"), rt=$("rateTable");
+var wrap=$("tasks");
 TASKS.forEach(function(t){
  var el=document.createElement("div");el.className="task";
  el.innerHTML='<div class="task-top"><div class="ico" aria-hidden="true">'+t.ico+'</div>'+
@@ -355,15 +338,10 @@ TASKS.forEach(function(t){
  '<div class="ctl"><button type="button" data-k="'+t.k+'" data-s="-1" aria-label="'+t.en+' minus">−</button>'+
  '<input type="range" min="0" max="'+MAX+'" step="'+STEP+'" id="s_'+t.k+'" aria-label="'+t.zh+' '+t.en+' hours per day">'+
  '<button type="button" data-k="'+t.k+'" data-s="1" aria-label="'+t.en+' plus">+</button></div>'+
- '<div class="rate">参考时薪 Rate: RM <input type="number" inputmode="decimal" min="0" max="500" step="1" id="r_'+t.k+'" aria-label="'+t.en+' hourly rate"> / 小时 hr</div>';
+ '';
  wrap.appendChild(el);
- var tr=document.createElement("tr");
- tr.innerHTML='<td>'+t.ico+' '+t.zh+' '+t.en+'</td><td>RM '+t.rate+' / hr</td>';
- rt.appendChild(tr);
  var s=$("s_"+t.k);s.value=state.h[t.k];
  s.addEventListener("input",function(){state.h[t.k]=+s.value;preset=null;update();});
- var r=$("r_"+t.k);r.value=state.r[t.k];
- r.addEventListener("input",function(){var v=parseFloat(r.value);state.r[t.k]=isFinite(v)&&v>=0?Math.min(v,500):0;update();});
 });
 wrap.addEventListener("click",function(e){
  var b=e.target.closest("button[data-k]");if(!b)return;
@@ -401,44 +379,29 @@ function update(){
   $("v_"+t.k).textContent=hrs(state.h[t.k]);
   $("s_"+t.k).style.setProperty("--p",(state.h[t.k]/MAX*100)+"%");
  });
- $("mVal").textContent=fmt(calc.month);
- $("sVal").textContent=fmt(calc.month);
- $("yVal").textContent=fmt(calc.year);
+ $("yHrs").textContent=fmt(calc.monthHrs*12);
  $("dHrs").textContent=hrs(calc.dayHrs);
  $("mHrs").textContent=fmt(calc.monthHrs);
  $("warn").classList.toggle("show",calc.dayHrs>14);
- var max=0;calc.items.forEach(function(i){if(i.day>max)max=i.day;});
- var html="";
- calc.items.forEach(function(i){
-  if(i.h<=0)return;
-  var m=i.day*state.d*52/12;
-  html+='<div class="bar"><div class="bar-top"><span>'+i.t.ico+' '+i.t.zh+' '+i.t.en+'</span><b>RM '+fmt(m)+'</b></div><div class="bar-track"><div class="bar-fill" style="width:'+(max?i.day/max*100:0)+'%"></div></div></div>';
- });
- $("bars").innerHTML=html;
  var wa="https://wa.me/"+WA+"?text="+encodeURIComponent(waText());
- $("waBtn").href=wa;$("waSticky").href=wa;
+ $("waBtn").href=wa;$("waTop").href=wa;$("waSticky").href=wa;
 }
 
-function shareURL(){
- var p=new URLSearchParams();p.set("d",state.d);
- TASKS.forEach(function(t){p.set(t.k,state.h[t.k]);if(state.r[t.k]!==t.rate)p.set("r"+t.k,state.r[t.k]);});
- return "https://majuone.com.my/home-value/?"+p.toString();
-}
+function shareURL(){return "https://majuone.com.my/home-value/";}
 function lines(){
  var out=[];
  calc.items.forEach(function(i){if(i.h>0)out.push("• "+i.t.zh+" "+i.t.en+": "+hrs(i.h)+" 小时/hrs");});
  return out.join("\n");
 }
+function code(){return "H"+state.d+"-"+TASKS.map(function(t){return Math.round(state.h[t.k]*2);}).join("-");}
 function waText(){
  var n=calc.items.filter(function(i){return i.h>0;});
- return "你好 Maju One，我想免费拿我家的帮手方案。\n"+
+ return "你好 Maju One，我算好家务了，请告诉我每月值多少钱。\n编号 Code: "+code()+"\n"+
  "每天家务约 "+hrs(calc.dayHrs)+" 小时："+n.map(function(i){return i.t.zh;}).join("、")+"\n\n"+
- "Hi, please send me a free helper plan. About "+hrs(calc.dayHrs)+" hours of housework a day: "+n.map(function(i){return i.t.en;}).join(", ");
+ "Hi, please tell me what my housework is worth. About "+hrs(calc.dayHrs)+" hours a day: "+n.map(function(i){return i.t.en;}).join(", ");
 }
 function shareText(){
- return "如果家务也有薪水，我每月值 RM "+fmt(calc.month)+"（一年约 RM "+fmt(calc.year)+"）！\n"+
- "If housework were paid, I'd earn RM "+fmt(calc.month)+" a month (about RM "+fmt(calc.year)+" a year)!\n"+
- "没有薪水，不代表没有价值。No salary doesn't mean no value.\n\n算算你的 / Try yours:";
+ return "如果家务也有薪水，你值多少钱？\nIf housework were paid, how much would you earn?\n\n30 秒算算看 / Try it:";
 }
 
 var toastT;
@@ -471,66 +434,7 @@ $("shareBtn").addEventListener("click",function(){
  }else showShareSheet();
 });
 
-// result image
-var logo=new Image();logo.src=document.querySelector(".brand img").src;
-function wrapText(ctx,text,x,y,maxW,lh){
- var chars=text.split(/(\s+)/),line="",isCJK=/[㐀-鿿]/.test(text);
- var units=isCJK?Array.from(text):chars;
- units.forEach(function(u){var test=line+u;if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line.trim(),x,y);line=u;y+=lh;}else line=test;});
- if(line)ctx.fillText(line.trim(),x,y);return y+lh;
-}
-function makeImage(){
- var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
- var F='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
- x.fillStyle="#7A1F35";x.fillRect(0,0,W,H);
- x.fillStyle="#FAF0E4";roundRect(x,60,580,W-120,H-640,48);x.fill();x.fillRect(60,580,W-120,60);
- try{x.fillStyle="#FAF0E4";roundRect(x,W/2-70,100,140,120,22);x.fill();x.drawImage(logo,W/2-60,108,120,103);}catch(e){}
- x.textAlign="center";
- x.fillStyle="#F2C77A";x.font="700 40px "+F;x.fillText("如果家务也有薪水，我每月值",W/2,290);
- x.fillStyle="#F3DCDC";x.font="500 28px "+F;x.fillText("If housework were paid, I'd earn",W/2,334);
- x.fillStyle="#FFFFFF";x.font="900 140px "+F;x.fillText("RM "+fmt(calc.month),W/2,480);
- x.fillStyle="#F3DCDC";x.font="500 30px "+F;x.fillText("每月 / per month",W/2,540);
- x.fillStyle="#2A1A1E";x.font="700 44px "+F;x.fillText("一年约 RM "+fmt(calc.year),W/2,660);
- x.fillStyle="#5E4D51";x.font="500 28px "+F;x.fillText("about RM "+fmt(calc.year)+" a year · "+hrs(calc.dayHrs)+" hrs/day · "+state.d+" days/week",W/2,706);
- var y=770;x.textAlign="left";
- calc.items.forEach(function(i){
-  if(i.h<=0)return;
-  var m=i.day*state.d*52/12;
-  x.fillStyle="#2A1A1E";x.font="700 32px "+F;x.fillText(i.t.zh+" "+i.t.en+"  ·  "+hrs(i.h)+" hrs",140,y);
-  x.textAlign="right";x.fillStyle="#7A1F35";x.fillText("RM "+fmt(m),W-140,y);x.textAlign="left";
-  x.strokeStyle="#E7D3BC";x.lineWidth=2;x.beginPath();x.moveTo(140,y+20);x.lineTo(W-140,y+20);x.stroke();
-  y+=58;
- });
- x.textAlign="center";
- x.fillStyle="#7A1F35";x.font="900 40px "+F;x.fillText("没有薪水，不代表没有价值。",W/2,1150);
- x.fillStyle="#5E4D51";x.font="500 26px "+F;x.fillText("No salary doesn't mean no value.",W/2,1190);
- x.fillStyle="#8A5A12";x.font="700 28px "+F;x.fillText("算算你的 Try yours: majuone.com.my/home-value",W/2,1250);
- return c;
-}
-function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
-function showImage(c){
- var url=c.toDataURL("image/png");
- $("resultImg").src=url;$("dlLink").href=url;
- openModal("imgModal");
-}
-$("imgBtn").addEventListener("click",function(){
- var c=makeImage();
- try{
-  c.toBlob(function(blob){
-   if(blob&&window.File&&navigator.canShare){
-    var file=new File([blob],"majuone-home-value.png",{type:"image/png"});
-    if(navigator.canShare({files:[file]})){
-     navigator.share({files:[file],title:"Home Value Calculator",text:shareText()+" "+shareURL()}).catch(function(err){if(!err||err.name!=="AbortError")showImage(c);});
-     return;
-    }
-   }
-   showImage(c);
-  },"image/png");
- }catch(e){showImage(c);}
-});
-
 update();
-window.__hv={state:state,compute:compute,waText:waText,shareURL:shareURL,makeImage:makeImage};
 })();
 </script>
 </body>

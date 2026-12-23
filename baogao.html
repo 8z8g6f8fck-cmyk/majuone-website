@@ -441,16 +441,38 @@ function load(text) {
   for (var i = 0; i < 6; i++) { var o = questions()[i].opts[f[1][i] - 1]; if (!o) { picks = []; return false; } picks[i] = o; }
   return true;
 }
+// 家务计算器:编号 H天数-各项每天半小时数
+function renderHome(text) {
+  var f = /H\s*([567])((?:-\d{1,2}){6})(?!\d)/i.exec(text);
+  if (!f) return false;
+  var N = [["🍳", "煮饭", "Cooking", 20], ["🧹", "打扫", "Cleaning", 25], ["👕", "洗衣", "Laundry", 20], ["🧒", "照顾孩子", "Childcare", 20], ["👵", "照顾老人", "Elderly care", 25], ["🛒", "其他家务", "Other chores", 15]];
+  var d = +f[1], h = f[2].slice(1).split("-").map(function (x) { return x / 2; }), day = 0, hrs = 0, list = [];
+  function rm(n) { return "RM " + Math.round(n).toLocaleString("en-MY"); }
+  h.forEach(function (x, i) { if (!x) return; day += x * N[i][3]; hrs += x; list.push(N[i][0] + " " + N[i][1] + " " + N[i][2] + ":" + rm(x * N[i][3] * d * 52 / 12)); });
+  var month = day * d * 52 / 12, year = day * d * 52;
+  var out = ["🏠 你的家务价值 · Maju One", "", "💰 你的家务每月约值 " + rm(month), "一年约 " + rm(year), "每天约 " + hrs + " 小时,每周 " + d + " 天", "", "每月分开来看:"].concat(list,
+    ["", "没有薪水,不代表没有价值 ❤️", "", "Your housework is worth about " + rm(month) + " a month (about " + rm(year) + " a year).", "", "以上是按参考时薪估算,不是请帮佣的费用。Estimate only, not a helper's fee.", "", "想有人帮忙分担吗?告诉我们你家的情况,我们帮你看看适合怎样的安排 😊"]).join("\n");
+  setHeader("家务计算结果", "复制后,到 WhatsApp 贴给客户。");
+  app.textContent = "";
+  var copy = el("button", "cta", "复制答案文字"); copy.type = "button"; copy.id = "copy"; copy.style.marginTop = "0";
+  var ta = el("textarea"); ta.value = out; ta.readOnly = true; ta.style.minHeight = "430px"; ta.setAttribute("aria-label", "答案文字");
+  function bad() { ta.focus(); ta.select(); ta.setSelectionRange(0, out.length); copy.textContent = document.execCommand("copy") ? "✓ 已复制,去 WhatsApp 贴给客户" : "请长按下面的文字来复制"; }
+  copy.onclick = function () { if (navigator.clipboard) navigator.clipboard.writeText(out).then(function () { copy.textContent = "✓ 已复制,去 WhatsApp 贴给客户"; }, bad); else bad(); };
+  app.appendChild(copy); app.appendChild(ta);
+  var again = el("button", "again", "看另一位客户"); again.type = "button"; again.onclick = renderInput; app.appendChild(again);
+  window.scrollTo(0, 0);
+  return true;
+}
 function renderInput() {
   setHeader("查看客户报告", "贴上客户的 WhatsApp 信息或报告编号。");
   app.textContent = "";
   var label = el("label", "extra", "客户的信息或报告编号");
   label.style.marginTop = "0";
-  var box = el("textarea"); box.id = "code"; box.placeholder = "例如:M1-111121,也可以把整段信息贴进来";
+  var box = el("textarea"); box.id = "code"; box.placeholder = "把客户整段信息贴进来就可以";
   label.appendChild(box); app.appendChild(label);
   var err = el("p", "sub", ""); err.style.color = "var(--heavy)";
   var go = el("button", "cta", "看报告"); go.type = "button"; go.id = "go";
-  go.onclick = function () { if (load(box.value)) renderReport(); else err.textContent = "找不到报告编号。编号是 M1- 加 6 个数字。"; };
+  go.onclick = function () { if (renderHome(box.value)) return; if (load(box.value)) renderReport(); else err.textContent = "找不到报告编号。问卷编号像 M1-111121,家务编号像 H7-5-4-2-8-0-2。"; };
   app.appendChild(go); app.appendChild(err);
   window.scrollTo(0, 0);
 }
