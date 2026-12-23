@@ -163,7 +163,8 @@ var COMMON = [
     { v: "dog", t: "有养狗", chip: "有养狗" },
     { v: "pork", t: "有煮猪肉", chip: "有煮猪肉" },
     { v: "both", t: "两样都有", chip: "有狗也有猪肉" },
-    { v: "none", t: "都没有", chip: "没有狗和猪肉" }
+    { v: "none", t: "都没有", chip: "没有狗和猪肉" },
+    { v: "halal", t: "家里吃清真(halal)", chip: "家里吃清真" }
   ]},
   { id: "time", q: "您大概什么时候需要帮佣?", opts: [
     { v: "asap", t: "越快越好", chip: "越快越好" },
@@ -286,6 +287,41 @@ function day(a) {
   return d;
 }
 
+// 只看生活习惯是否配合,不评价哪一类人比较好
+function group(a) {
+  var p = { PH: 0, IC: 0, IM: 0 }, why = { PH: [], IC: [], IM: [] };
+  function add(k, n, w) { p[k] += n; if (w) why[k].push(w); }
+  if (a.lang === "en") add("PH", 3, "你家讲英语,菲律宾帮佣一般能用英语沟通,交代事情比较直接");
+  if (a.lang === "ms") { ["IC", "IM"].forEach(function (k) { add(k, 3, "你家讲马来语,跟印尼语很接近,一开始就能沟通"); }); }
+  if (a.lang === "zh") { ["IC", "IM"].forEach(function (k) { add(k, 1, "你家讲华语,跟印尼帮佣可以先用简单马来语沟通"); }); }
+  if (a.home === "pork" || a.home === "both") {
+    add("IC", 3, "你家有煮猪肉,印尼基督教或天主教帮佣一般可以煮也可以一起吃,三餐不用分开准备");
+    add("PH", 2, "你家有煮猪肉,菲律宾帮佣一般没有这方面的限制");
+  }
+  if (a.home === "dog" || a.home === "both") {
+    add("IC", 2, "你家有养狗,一般比较没有宗教上的顾虑");
+    add("PH", 2, "你家有养狗,一般比较没有宗教上的顾虑");
+  }
+  if (a.home === "halal") add("IM", 5, "你家吃清真,穆斯林帮佣本来就熟悉清真厨房,饮食习惯一样");
+  var N = { PH: "🇵🇭 菲律宾帮佣", IC: "🇮🇩 印尼帮佣(基督教或天主教)", IM: "🇮🇩 印尼帮佣(穆斯林)" };
+  var NOTE = { PH: "要留意:菲律宾和印尼的费用、手续不一样,报价时我们会分开列给你比较。",
+    IC: "要留意:有些教派(例如安息日会)不吃猪肉,面试时问清楚;她星期日可能想去教会,可以先谈好。",
+    IM: "要留意:请尊重她的祷告和斋戒月,并准备她可以吃的食物。" };
+  var max = Math.max(p.PH, p.IC, p.IM), top = ["PH", "IC", "IM"].filter(function (k) { return p[k] === max; });
+  var out = { title: "", lines: [], other: "" };
+  if (max === 0) { out.title = "三种都可以考虑"; out.lines = ["你家在语言和饮食上没有特别限制,可以选的人比较多", "直接看经验和面试表现来决定就好"]; return out; }
+  out.title = top.map(function (k) { return N[k]; }).join(" 或 ");
+  top.forEach(function (k) { why[k].forEach(function (w) { if (out.lines.indexOf(w) < 0) out.lines.push(w); }); });
+  if (top.length > 1) out.lines.push("这两种都配合得到,看人选的经验来决定");
+  top.forEach(function (k) { out.lines.push(NOTE[k]); });
+  if (top.indexOf("IM") < 0 && (a.home === "pork" || a.home === "both")) out.other = "那印尼穆斯林呢?很多也可以帮忙处理猪肉,只是自己不吃。遇到经验很适合的人,一样可以考虑,面试时先问。";
+  else if (top.indexOf("IM") < 0 && a.home === "dog") out.other = "那印尼穆斯林呢?有些人可以接受养狗,有些不方便碰狗,要问本人。";
+  else if (a.home === "halal") out.other = "那基督教或菲律宾帮佣呢?也可以,只是要花时间教她清真厨房的规矩。";
+  else if (top.indexOf("PH") < 0) out.other = "那菲律宾帮佣呢?如果你想家里多用英语,也可以考虑。";
+  else out.other = "那印尼帮佣呢?如果家里有人会讲马来语,也可以考虑。";
+  return out;
+}
+
 function insights(a) {
   var r = [];
   if (a.need === "elderly" && a.mob === "C") r.push(["💪", "卧床照护很辛苦", "晚上的照顾最好由家人轮流分担,帮佣才不会累垮。"]);
@@ -296,9 +332,12 @@ function insights(a) {
   if (a.size === "bungalow") r.push(["🧹", "大屋工作量不小", "可以考虑每周请钟点清洁,分担大扫除。"]);
   if (a.home === "dog" || a.home === "both") r.push(["🐕", "有狗,人选会明显变少", "要找能接受狗的帮佣,并说清楚要不要照顾狗。"]);
   if (a.home === "pork" || a.home === "both") r.push(["🍳", "先确认能否处理猪肉", "很多帮佣可以处理,只是自己不吃,面试时问清楚就好。"]);
+  if (a.home === "halal") r.push(["🥘", "厨房的清真规矩先讲清楚", "食材、碗碟和外食怎样处理,第一天就说明,大家都安心。"]);
   if (a.lang === "zh") r.push(["💬", "会华语的人选比较少", "可以用简单马来语、手势和翻译 App,一般几个月就熟悉了。"]);
   if (a.time === "asap") r.push(["⏱️", "新申请一般约需 3 个月", "您比较急,建议尽早联络我们,看看目前可以怎么安排。"]);
   r.push(["🌙", "每周给她一天休息", "休息够的帮佣做得更久、更稳定,对您家也更好。"]);
+  r.push(["📝", "工作范围先写清楚", "把每天要做的事写成一张表,第一天就给她,少很多误会。"]);
+  r.push(["📱", "手机和休息时间先约好", "几点休息、几时可以用手机,来之前先讲好,大家都舒服。"]);
   return r.slice(0, 4);
 }
 
@@ -385,6 +424,9 @@ function renderReport() {
   var order = AXES.map(function (n, i) { return [n, s[i]]; }).sort(function (x, y) { return y[1] - x[1]; });
   s1.appendChild(el("p", "top3", "最重要的两件事:" + order[0][0] + "、" + order[1][0]));
 
+  var g0 = group(a), sg = section("哪一种最配合你家的生活");
+  sg.appendChild(el("p", "verdict", g0.title));
+  g0.lines.concat(g0.other ? [g0.other] : []).forEach(function (x) { sg.appendChild(el("p", "", "• " + x)); });
   var s2 = section("帮佣在你家的一天", "参考", "这样排,工作清楚,她也有休息。");
   var ul = el("ul", "day");
   day(a).forEach(function (r) { var li = el("li", r[2] ? "rest" : ""); li.appendChild(el("b", "", r[0])); li.appendChild(el("span", "", r[1])); ul.appendChild(li); });
@@ -410,9 +452,10 @@ function renderReport() {
   var ld = el("div", "load"); ["轻松", "适中", "偏重"].forEach(function (t) { ld.appendChild(el("span", "", t)); }); s5.appendChild(ld);
   s5.appendChild(el("p", "", w.text));
 
+  var gr = group(a);
   var out = ["🏠 你家的 AI 帮佣报告 · Maju One", "", fam[0] + " 你家是:" + fam[1], fam[2], "",
     "📊 最需要帮忙的地方:" + order[0][0] + "、" + order[1][0], "工作量:" + w.label + "。" + w.text, "",
-    "👩 最适合你家的帮佣:"].concat(m.traits.map(function (t) { return "✅ " + t; }), ["", "🕐 帮佣在你家的一天(参考):"],
+    "🌏 哪一种最配合你家的生活:", gr.title].concat(gr.lines.map(function (x) { return "• " + x; }), gr.other ? ["", gr.other] : [], ["(这是看生活习惯来建议,每个人都不一样,最后还是看面试。)", "", "👩 最适合你家的帮佣:"]).concat(m.traits.map(function (t) { return "✅ " + t; }), ["", "🕐 帮佣在你家的一天(参考):"],
     day(a).map(function (d) { return d[0] + " " + d[1]; }), ["", "💡 你可能没想到的事:"],
     insights(a).map(function (d) { return d[0] + " " + d[1] + ":" + d[2]; }), ["", "💬 面试时可以问她:"],
     m.qs.map(function (q, i) { return (i + 1) + ". " + q; }), ["", "报告仅供参考,实际人选以当时可安排的情况为准。"]).join("\n");
@@ -435,7 +478,7 @@ function renderReport() {
 }
 
 function load(text) {
-  var f = /M1\s*-\s*([1-4]{6})/i.exec(text) || /^\s*([1-4]{6})\s*$/.exec(text);
+  var f = /M1\s*-\s*([1-5]{6})/i.exec(text) || /^\s*([1-5]{6})\s*$/.exec(text);
   if (!f) return false;
   picks = [];
   for (var i = 0; i < 6; i++) { var o = questions()[i].opts[f[1][i] - 1]; if (!o) { picks = []; return false; } picks[i] = o; }
